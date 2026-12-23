@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarif Et – Gizlilik Politikası</title>
+<meta name="theme-color" content="#fff5e3">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--kagit:#fffdf5;--kart:#fff5e3;--murekkep:#2f2d2b;--soluk:#5b5650;
+  --afis:"Arial Rounded MT Bold","Baloo 2","Fredoka","Trebuchet MS",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:16px 12px;color:var(--murekkep);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background-color:#fff;background-image:linear-gradient(var(--murekkep) 1px,transparent 1px),linear-gradient(90deg,var(--murekkep) 1px,transparent 1px);background-size:46px 46px}
+main{max-width:760px;margin:0 auto;padding:24px 24px 32px;background:var(--kagit);border:3px solid var(--murekkep);border-radius:26px 22px 28px 24px}
+h1{font-family:var(--afis);font-size:34px;line-height:1.15;margin:8px 0 4px}
+h2{font-family:var(--afis);font-size:20px;line-height:1.25;margin:32px 0 8px}
+p,ul{margin:0 0 12px}
+ul{padding-left:22px}
+li{margin-bottom:4px}
+.tarih{color:var(--soluk);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 12px}
+th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-top:1px solid rgba(47,45,43,.3)}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-top:0}
+a{color:inherit;font-weight:700}
+:focus-visible{outline:3px solid #1447e6;outline-offset:3px}
+.kutu{background:var(--kart);border:3px solid var(--murekkep);border-radius:12px 10px 13px 9px;padding:12px 16px;margin:16px 0}
+@media (max-width:600px){body{padding:8px}main{padding:16px 14px 24px;border-radius:18px}h1{font-size:28px}
+  table,tbody,tr,td{display:block}thead{display:none}tr{border-top:1px solid rgba(47,45,43,.3);padding:8px 0}td{border:0;padding:2px 0}td:first-child{font-weight:700}}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="./">← Oyuna dön</a></p>
+  <h1>Gizlilik Politikası</h1>
+  <p class="tarih">Tarif Et · Son güncelleme: 23 Aralık 2026</p>
+
+  <p>Tarif Et, ekrana gelen fotoğrafı sözle anlattığın ve yapay zekânın anlattığını resme çevirdiği bir oyundur. Bu sayfa, oyunu web sitesinden ya da Android uygulamasından oynarken hangi verilerin işlendiğini anlatır.</p>
+
+  <div class="kutu">
+    <p style="margin:0"><strong>Kısaca:</strong> Ses kaydın bizim sunucumuza gelmez ve saklanmaz. Hesap açmadan oynayabilirsin. Hesap açarsan yalnızca kullanıcı adın, e-posta adresin, şifrenin özeti ve skorların saklanır; hesabını oyunun içinden istediğin an silebilirsin. Oyunda reklam ve üçüncü taraf izleme aracı yoktur.</p>
+  </div>
+
+  <h2>1. İşlenen veriler</h2>
+  <table>
+    <thead><tr><th>Veri</th><th>Ne için</th><th>Saklanıyor mu</th></tr></thead>
+    <tbody>
+      <tr><td>Kullanıcı adı ve e-posta adresi</td><td>Hesabını oluşturmak, giriş yapmanı sağlamak</td><td>Evet, hesabını silene kadar</td></tr>
+      <tr><td>Şifre</td><td>Giriş doğrulaması</td><td>Yalnızca geri çevrilemeyen özeti (bcrypt) saklanır; şifrenin kendisi saklanmaz</td></tr>
+      <tr><td>Skorlar (görünen ad, puan, süre, oyun türü, tur sayısı)</td><td>Ortak skor tablosu</td><td>Evet, hesabını silene kadar. Yalnızca giriş yaptıysan sunucuya yazılır</td></tr>
+      <tr><td>Mikrofon sesi</td><td>Söylediklerini yazıya çevirmek</td><td>Hayır. Ayrıntı için 2. bölüme bak</td></tr>
+      <tr><td>Anlatım metni (söylediklerinin yazıya çevrilmiş hâli ve oyuncu adları)</td><td>Resmi üretmek ve benzerliği puanlamak</td><td>Hayır. Tur bitince sunucuda tutulmaz. Tek istisna: resmi “uygunsuz” diye bildirirsen (3. bölüm)</td></tr>
+      <tr><td>IP adresi ve istek kayıtları</td><td>Kötüye kullanımı sınırlamak, hataları bulmak</td><td>Barındırma sağlayıcısının standart kayıtlarında sınırlı süre tutulur</td></tr>
+    </tbody>
+  </table>
+  <p>Oyun konum, rehber, fotoğraf galerisi, reklam kimliği gibi verilere erişmez.</p>
+
+  <h2>2. Mikrofon ve konuşma tanıma</h2>
+  <p>Oyun mikrofonla oynanır ve her tur başında mikrofon izni ister. Konuşmanın yazıya çevrilmesi, tarayıcının (Android'de Chrome) kendi konuşma tanıma özelliğiyle yapılır. Bu sırada ses, tarayıcı tarafından tarayıcı sağlayıcısının (Chrome için Google) konuşma tanıma hizmetine gönderilebilir; bu işlem ilgili sağlayıcının gizlilik politikasına tabidir.</p>
+  <p>Ses kaydı Tarif Et sunucularına gönderilmez ve tarafımızca saklanmaz. Sunucuya yalnızca yazıya çevrilmiş metin ulaşır.</p>
+
+  <h2>3. Yapay zekâ ile resim üretimi</h2>
+  <p>Tur bitince anlatım metni ve metindeki oyuncu adları, resmi üretmek ve hedef fotoğrafla benzerliğini puanlamak için Google Cloud Vertex AI hizmetine gönderilir. Üretilen resim ve puan cihazına geri gönderilir; metin ve resim sunucumuzda saklanmaz. Anlatım sırasında kendin ya da başkaları hakkında kişisel bilgi söylememeni öneririz.</p>
+  <p>Çizilen resim uygunsuzsa sonuç ekranındaki <strong>“Uygunsuz resmi bildir”</strong> düğmesine basabilirsin. Bu durumda, incelenebilmesi için hangi fotoğrafın anlatıldığı ve o turun anlatım metni sunucuda saklanır. Oyuncu adları, hesap bilgisi ve resmin kendisi bildirimle birlikte saklanmaz.</p>
+
+  <h2>4. Cihazında saklananlar</h2>
+  <p>Oyun çerez kullanmaz. Tarayıcının yerel depolama alanında yalnızca şunlar tutulur:</p>
+  <ul>
+    <li>Giriş yaptıysan oturum anahtarın (30 gün geçerlidir; çıkış yapınca silinir).</li>
+    <li>Bu cihazda oynanan son oyunların skorları.</li>
+  </ul>
+  <p>Tarayıcının site verilerini temizlersen ya da uygulamayı kaldırırsan bunlar silinir.</p>
+
+  <h2>5. Verilerin paylaşıldığı taraflar</h2>
+  <p>Veriler satılmaz ve reklam amacıyla paylaşılmaz. Yalnızca oyunun çalışması için şu hizmet sağlayıcı kullanılır:</p>
+  <ul>
+    <li><strong>Google Cloud</strong> (Cloud Run, Cloud SQL, Vertex AI): barındırma, veritabanı ve resim üretimi. Sunucu ve veritabanı Avrupa Birliği'nde (Belçika, europe-west1 bölgesi) bulunur. Vertex AI istekleri Google'ın küresel altyapısında işlenebilir; bu nedenle anlatım metni Türkiye dışında işlenir.</li>
+  </ul>
+  <p>Ortak skor tablosunda seçtiğin görünen ad ve puanın tüm oyunculara açıktır. E-posta adresin hiçbir zaman gösterilmez.</p>
+
+  <h2 id="hesap-silme">6. Hesabını ve verilerini silme</h2>
+  <p>Hesabını oyunun içinden silebilirsin: ana ekranda hesap bölümünde <strong>“Hesabı sil”</strong>e bas ve şifrenle onayla. Bu işlem hesabını ve hesabına bağlı tüm skorları sunucudan hemen ve kalıcı olarak siler.</p>
+  <p>Oyuna giremiyorsan aşağıdaki iletişim adresine, hesabının kullanıcı adını ve kayıtlı e-posta adresini yazarak silme talebi gönderebilirsin.</p>
+
+  <h2>7. Hakların</h2>
+  <p>6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 11. maddesi uyarınca; verilerinin işlenip işlenmediğini öğrenme, işlenen veriler hakkında bilgi isteme, yanlış verilerin düzeltilmesini ve verilerinin silinmesini isteme, işlemeye itiraz etme haklarına sahipsin. Avrupa Birliği'nde yaşıyorsan GDPR kapsamındaki benzer haklar da geçerlidir. Taleplerini aşağıdaki adrese iletebilirsin.</p>
+
+  <h2>8. Çocuklar</h2>
+  <p>Oyun 13 yaşından küçük çocuklara yönelik değildir ve bilerek 13 yaşından küçüklerden hesap bilgisi toplanmaz. Böyle bir hesap fark edersen bize yaz; hesabı sileriz.</p>
+
+  <h2>9. Güvenlik</h2>
+  <p>Bağlantılar HTTPS ile şifrelenir. Şifreler özetlenerek saklanır. Veritabanına yalnızca oyun sunucusu erişir.</p>
+
+  <h2>10. Değişiklikler</h2>
+  <p>Oyuna reklam, uygulama içi satın alma ya da yeni bir veri işleme eklenirse bu sayfa güncellenir ve üstteki tarih değişir.</p>
+
+  <h2>11. İletişim</h2>
+  <p>Veri sorumlusu: <!--VERI_SORUMLUSU-->BIGSAFER<!--/VERI_SORUMLUSU--><br>
+  E-posta: <!--ILETISIM--><a href="mailto:info@bigsafer.com">info@bigsafer.com</a><!--/ILETISIM--></p>
+</main>
+</body>
+</html>

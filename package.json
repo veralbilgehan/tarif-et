@@ -1,0 +1,26 @@
+{
+  "name": "tarif-et",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tarif Et: resmi sözle anlatma oyunu. Oyun dosyaları, hesap ve ortak skor tablosu sunucusu.",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/gelistirme.js",
+    "test": "node test/duman.js",
+    "dev:vertex": "node src/gelistirme.js --vertex=assessment-26907"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "pg-mem": "^3.0.5"
+  }
+}

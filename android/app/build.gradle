@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+
+// Google Play paketi: sitenin kendisini tam ekran açan ince bir kabuk (Trusted Web Activity).
+def SITE = 'tarif-et-3051974414.europe-west1.run.app'
+
+android {
+    namespace = 'com.bigsafer.tarifet'
+    compileSdk = 36
+    defaultConfig {
+        applicationId = 'com.bigsafer.tarifet'
+        minSdk = 23
+        targetSdk = 35
+        versionCode = 1          // Play'e her yeni yüklemede 1 artır
+        versionName = '1.0.0'
+        manifestPlaceholders = [site: SITE]
+        resValue 'string', 'asset_statements',
+            '[{\\"relation\\": [\\"delegate_permission/common.handle_all_urls\\"], \\"target\\": {\\"namespace\\": \\"web\\", \\"site\\": \\"https://' + SITE + '\\"}}]'
+    }
+    buildFeatures { resValues = true }
+    buildTypes { release { minifyEnabled = false } }
+    lint { checkReleaseBuilds = false }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
