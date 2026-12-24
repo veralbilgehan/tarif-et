@@ -29,6 +29,6 @@ const pool = new Pool();
 const port = Number(process.env.PORT || 3001);
 
 semaKur(pool).then(() => {
-  uygulamaOlustur(pool, { jwtSecret: 'yalnizca-yerel-deneme', uretici })
+  uygulamaOlustur(pool, { jwtSecret: 'yalnizca-yerel-deneme', uretici, yoneticiler: (process.env.YONETICILER || 'yonetici@ornek.test').split(',') })
     .listen(port, () => console.log(`Tarif Et (bellek içi deneme${vertex ? ', gerçek Vertex AI' : ''}) http://localhost:${port}`));
 });

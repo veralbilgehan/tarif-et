@@ -17,7 +17,7 @@ const sahteUretici = async ({ hedefYol, satirlar }) => {
   const pool = new Pool();
   await semaKur(pool);
   const sunucu = uygulamaOlustur(pool, { jwtSecret: 'test', corsOrigins: ['https://portal.test'], gunlukUretimSiniri: 3, uretici: sahteUretici,
-    android: { paket: 'com.ornek.oyun', parmakIzleri: ['AA:BB'] } }).listen(0);
+    android: { paket: 'com.ornek.oyun', parmakIzleri: ['AA:BB'] }, yoneticiler: [' Can@b.co '] }).listen(0);
   const kok = `http://127.0.0.1:${sunucu.address().port}`;
   const iste = async (yol, method = 'GET', body, token, ek = {}) => {
     const r = await fetch(kok + yol, { method, body: body ? JSON.stringify(body) : undefined,
@@ -71,6 +71,20 @@ const sahteUretici = async ({ hedefYol, satirlar }) => {
   // CORS: yalnızca izinli adres
   assert.equal((await iste('/api/skorlar', 'GET', null, null, { Origin: 'https://portal.test' })).r.headers.get('access-control-allow-origin'), 'https://portal.test');
   assert.equal((await iste('/api/skorlar', 'GET', null, null, { Origin: 'https://kotu.test' })).r.headers.get('access-control-allow-origin'), null);
+
+  // yönetici paneli: yalnızca listedeki e-posta girebilir
+  const gc = await iste('/api/auth/giris', 'POST', { eposta: 'can@b.co', sifre: sifreB });
+  assert.equal(gc.j.kullanici.yonetici, true); assert.equal(g.j.kullanici.yonetici, false);
+  assert.equal((await iste('/api/yonetici/ozet')).d, 401);
+  assert.equal((await iste('/api/yonetici/ozet', 'GET', null, g.j.token)).d, 403);
+  const oz = await iste('/api/yonetici/ozet', 'GET', null, gc.j.token);
+  assert.equal(oz.d, 200);
+  assert.equal(oz.j.toplam.kullanici, 2);
+  const ay = oz.j.kullanicilar.find(k => k.kullanici_adi === 'Ayşe'), cn = oz.j.kullanicilar.find(k => k.kullanici_adi === 'Can');
+  assert.equal(ay.eposta, 'a@b.co'); assert.equal(ay.giris, 2); assert.equal(cn.giris, 2); // kayıt + giriş
+  assert.equal(ay.oyun, oz.j.skorlar.filter(s => s.kullanici_adi === 'Ayşe').length); assert.ok(ay.oyun >= 1);
+  assert.ok(ay.en_iyi >= ay.ortalama); assert.equal(oz.j.toplam.skor, oz.j.skorlar.length);
+  assert.ok(!JSON.stringify(oz.j).includes('sifre'));
 
   // hesap silme: şifre ister, skorları da siler, eski token geçersiz olur
   assert.equal((await iste('/api/auth/hesap', 'DELETE', { sifre: sifreB }, g.j.token)).d, 401);

@@ -22,9 +22,12 @@ const android = {
   parmakIzleri: (process.env.ANDROID_PARMAK_IZLERI || '').split(',').map(s => s.trim()).filter(Boolean),
 };
 
+// Yönetici paneline girebilecek hesapların e-postaları (virgülle ayrılmış).
+const yoneticiler = (process.env.YONETICILER || '').split(',');
+
 semaKur(pool)
   .then(() => {
-    const app = uygulamaOlustur(pool, { jwtSecret: process.env.JWT_SECRET, corsOrigins, android, uretici: uretVePuanla,
+    const app = uygulamaOlustur(pool, { jwtSecret: process.env.JWT_SECRET, corsOrigins, android, yoneticiler, uretici: uretVePuanla,
       gunlukUretimSiniri: Number(process.env.GUNLUK_URETIM_SINIRI || 400) });
     app.listen(port, () => console.log(`Tarif Et ${port} portunda çalışıyor`));
   })

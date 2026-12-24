@@ -48,6 +48,7 @@ a{color:inherit;font-weight:700}
       <tr><td>Kullanıcı adı ve e-posta adresi</td><td>Hesabını oluşturmak, giriş yapmanı sağlamak</td><td>Evet, hesabını silene kadar</td></tr>
       <tr><td>Şifre</td><td>Giriş doğrulaması</td><td>Yalnızca geri çevrilemeyen özeti (bcrypt) saklanır; şifrenin kendisi saklanmaz</td></tr>
       <tr><td>Skorlar (görünen ad, puan, süre, oyun türü, tur sayısı)</td><td>Ortak skor tablosu</td><td>Evet, hesabını silene kadar. Yalnızca giriş yaptıysan sunucuya yazılır</td></tr>
+      <tr><td>Giriş kayıtları (hesabına ne zaman giriş yapıldığı)</td><td>Hesap güvenliği ve kullanım istatistiği</td><td>Evet, hesabını silene kadar</td></tr>
       <tr><td>Mikrofon sesi</td><td>Söylediklerini yazıya çevirmek</td><td>Hayır. Ayrıntı için 2. bölüme bak</td></tr>
       <tr><td>Anlatım metni (söylediklerinin yazıya çevrilmiş hâli ve oyuncu adları)</td><td>Resmi üretmek ve benzerliği puanlamak</td><td>Hayır. Tur bitince sunucuda tutulmaz. Tek istisna: resmi “uygunsuz” diye bildirirsen (3. bölüm)</td></tr>
       <tr><td>IP adresi ve istek kayıtları</td><td>Kötüye kullanımı sınırlamak, hataları bulmak</td><td>Barındırma sağlayıcısının standart kayıtlarında sınırlı süre tutulur</td></tr>
@@ -79,7 +80,7 @@ a{color:inherit;font-weight:700}
   <p>Ortak skor tablosunda seçtiğin görünen ad ve puanın tüm oyunculara açıktır. E-posta adresin hiçbir zaman gösterilmez.</p>
 
   <h2 id="hesap-silme">6. Hesabını ve verilerini silme</h2>
-  <p>Hesabını oyunun içinden silebilirsin: ana ekranda hesap bölümünde <strong>“Hesabı sil”</strong>e bas ve şifrenle onayla. Bu işlem hesabını ve hesabına bağlı tüm skorları sunucudan hemen ve kalıcı olarak siler.</p>
+  <p>Hesabını oyunun içinden silebilirsin: ana ekranda hesap bölümünde <strong>“Hesabı sil”</strong>e bas ve şifrenle onayla. Bu işlem hesabını, hesabına bağlı tüm skorları ve giriş kayıtlarını sunucudan hemen ve kalıcı olarak siler.</p>
   <p>Oyuna giremiyorsan aşağıdaki iletişim adresine, hesabının kullanıcı adını ve kayıtlı e-posta adresini yazarak silme talebi gönderebilirsin.</p>
 
   <h2>7. Hakların</h2>
@@ -89,7 +90,7 @@ a{color:inherit;font-weight:700}
   <p>Oyun 13 yaşından küçük çocuklara yönelik değildir ve bilerek 13 yaşından küçüklerden hesap bilgisi toplanmaz. Böyle bir hesap fark edersen bize yaz; hesabı sileriz.</p>
 
   <h2>9. Güvenlik</h2>
-  <p>Bağlantılar HTTPS ile şifrelenir. Şifreler özetlenerek saklanır. Veritabanına yalnızca oyun sunucusu erişir.</p>
+  <p>Bağlantılar HTTPS ile şifrelenir. Şifreler özetlenerek saklanır. Veritabanına yalnızca oyun sunucusu erişir; hesap listesini, skorları ve bildirimleri yalnızca yetkili yönetici görebilir. Şifreler yöneticiye de gösterilmez.</p>
 
   <h2>10. Değişiklikler</h2>
   <p>Oyuna reklam, uygulama içi satın alma ya da yeni bir veri işleme eklenirse bu sayfa güncellenir ve üstteki tarih değişir.</p>
