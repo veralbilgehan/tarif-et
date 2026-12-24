@@ -25,7 +25,6 @@ h1{font-family:var(--afis);font-weight:800;font-size:52px;line-height:1.05;margi
 h2{font-family:var(--afis);font-weight:800;font-size:21px;line-height:1.2;margin:0 0 12px}
 p{margin:0 0 12px}
 .ust p{font-weight:600;max-width:52ch;margin-left:auto;margin-right:auto;text-align:center}
-.cizimler{display:block;width:100%;max-width:440px;height:auto;margin:8px auto 0}
 /* Pencere: başlık çubuğu ve pencere düğmeleri */
 .kart{position:relative;background:var(--kart);border:3px solid var(--murekkep);border-radius:12px 10px 13px 9px;padding:52px 16px 16px;margin:24px 0}
 .kart::before{content:"";position:absolute;left:0;right:0;top:0;height:36px;border-bottom:3px solid var(--murekkep)}
@@ -223,20 +222,11 @@ async function skorYukle(not){
 }
 
 /* ---------- Kurulum ---------- */
-function popSerit(){
-  // Başlığın altındaki küçük el çizimi pencereler: pencere, iletişim kutusu, oynatıcı.
-  return `<svg class="cizimler" viewBox="0 0 300 84" aria-hidden="true" fill="#fff5e3" stroke="#2f2d2b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M7 10q40-3 80 0q2 32 0 64q-40 3-80 0q-2-32 0-64z"/><path d="M7 23q40 1 80 0"/>
-    <path d="M62 14h6v5h-6zM72 14h6v5h-6zM74 15l3 3M77 15l-3 3" fill="none" stroke-width="1.6"/>
-    <path d="M112 24q38-3 78 0q3 22 0 44q-40 3-78 0q-3-22 0-44z"/><path d="M111 54q40 1 80 0M151 54v15M180 30l4 4M184 30l-4 4" fill="none"/>
-    <path d="M214 26q40-3 80 0q3 18 0 36q-40 3-80 0q-3-18 0-36z"/><circle cx="228" cy="50" r="7"/><path d="M226 46.500l6 3.500l-6 3.500z" fill="#2f2d2b" stroke-width="1"/>
-    <path d="M242 51q22-2 46 0" fill="none"/><circle cx="256" cy="50.500" r="3" fill="#2f2d2b"/></svg>`;
-}
 function kurulumEkrani(mesaj){
   const takim = K.mod==='takim';
   const sel = (b,et,ops) => `<label>${et}<select data-bind="${b}">${ops.map(([v,a])=>`<option value="${v}"${String(K[b])===String(v)?' selected':''}>${a}</option>`).join('')}</select></label>`;
   app.innerHTML = `
-  <header class="ust"><h1>Tarif Et</h1><p>Ekrana gelen fotoğrafı sözle anlat, yapay zekâ anlattığını resme çevirsin. Resim fotoğrafa ne kadar benzerse o kadar puan alırsın.</p>${popSerit()}</header>
+  <header class="ust"><h1>Tarif Et</h1><p>Ekrana gelen fotoğrafı sözle anlat, yapay zekâ anlattığını resme çevirsin. Resim fotoğrafa ne kadar benzerse o kadar puan alırsın.</p></header>
   <section class="kart">
     <h2>Oyun türü</h2>
     <div class="secenek" role="group" aria-label="Oyun türü">${[['tek','Tek kişi'],['duello','Düello'],['takim','Takım']].map(([m,a])=>`<button data-act="mod" data-v="${m}" aria-pressed="${K.mod===m}">${a}</button>`).join('')}</div>
