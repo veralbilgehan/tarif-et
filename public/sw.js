@@ -1,5 +1,5 @@
 // Çevrimdışı çalışma: önce ağ, olmazsa önbellek.
-const ONBELLEK = 'tarif-et-v6';
+const ONBELLEK = 'tarif-et-v7';
 const DOSYALAR = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

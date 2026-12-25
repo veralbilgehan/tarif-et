@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node src/gelistirme.js",
-    "test": "node test/duman.js",
+    "test": "node test/duman.js && node test/diller.js",
     "dev:vertex": "node src/gelistirme.js --vertex=assessment-26907"
   },
   "dependencies": {

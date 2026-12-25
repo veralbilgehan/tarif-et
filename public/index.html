@@ -68,6 +68,8 @@ legend{font-family:var(--afis);font-weight:800;padding:0 8px;background:var(--ka
 /* Sonuç ekranı: iki resim alt alta ve büyük */
 .sahne.sonuc{grid-template-columns:1fr;max-width:560px;margin:0 auto}
 .kaydir{overflow-x:auto}
+.dilsec{display:flex;align-items:center;justify-content:center;gap:10px;flex:none;max-width:340px;margin:16px auto 0;font-size:14px;font-weight:700}
+.dilsec select{width:auto;min-width:170px;margin-top:0}
 .kaydir table{min-width:560px;white-space:nowrap}
 .kaydir th,.kaydir td,.kaydir th.s,.kaydir td.s{padding-right:20px}
 .ozet{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
@@ -86,7 +88,7 @@ ol.kayit.tam{max-height:none;border:0;padding:0;min-height:0;background:none}
 ol.kayit li{padding:8px 0;border-top:1px solid var(--ince);font-size:15px}
 ol.kayit li:first-child{border-top:0}
 ol.kayit b{margin-right:4px}
-ol.kayit:empty::before{content:"Konuşmaya başla; söylediklerin burada görünür.";display:block;padding:8px 0;color:var(--soluk);font-size:14px}
+ol.kayit:empty::before{content:var(--anlatim-bos,"");display:block;padding:8px 0;color:var(--soluk);font-size:14px}
 .ara{font-style:italic;min-height:24px;margin:4px 0 0}
 .konusanlar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 0}
 .konusanlar span{font-size:14px;font-weight:800}
@@ -104,9 +106,9 @@ details{font-size:14px;background:var(--kart);border:2px solid var(--murekkep);b
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800}
 .yuzde{font-family:var(--afis);font-weight:800;font-size:72px;line-height:1;margin:0 0 16px}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:8px 8px 8px 0;border-top:1px solid var(--ince)}
+th,td{text-align:start;padding:8px 8px 8px 0;border-top:1px solid var(--ince)}
 th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-top:0}
-td.s,th.s{text-align:right;font-variant-numeric:tabular-nums;padding-right:0}
+td.s,th.s{text-align:end;font-variant-numeric:tabular-nums;padding-right:0}
 .bekle{display:flex;gap:12px;justify-content:center;margin:24px 0 8px}
 .bekle i{width:24px;height:24px;border:3px solid var(--murekkep);border-radius:5px;background:var(--kart);animation:zipla 1s infinite alternate}
 .bekle i:nth-child(2){animation-delay:.2s;border-radius:50%;background:var(--murekkep)}
@@ -125,11 +127,93 @@ td.s,th.s{text-align:right;font-variant-numeric:tabular-nums;padding-right:0}
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm = s => String(s).toLocaleLowerCase('tr')
-  .replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/â/g,'a')
-  .replace(/[^a-z0-9]+/g,' ').trim();
 const sec = a => a[Math.floor(Math.random()*a.length)];
-const isaretli = d => { const r=Math.round(d*10)/10; return `<span>${String(r).replace('.',',')}</span>`; };
+
+/* ---------- Diller ---------- */
+// [kod, kendi dilindeki adı, konuşma tanıma kodu]. Türkçe metinler bu dosyada, diğerleri diller/<kod>.json içinde.
+const DILLER = [
+  ['tr','Türkçe','tr-TR'], ['en','English','en-US'], ['de','Deutsch','de-DE'], ['fr','Français','fr-FR'], ['es','Español','es-ES'],
+  ['pt','Português','pt-BR'], ['it','Italiano','it-IT'], ['nl','Nederlands','nl-NL'], ['pl','Polski','pl-PL'], ['ru','Русский','ru-RU'],
+  ['uk','Українська','uk-UA'], ['ar','العربية','ar-SA'], ['fa','فارسی','fa-IR'], ['ur','اردو','ur-PK'], ['hi','हिन्दी','hi-IN'],
+  ['bn','বাংলা','bn-BD'], ['zh','中文','zh-CN'], ['ja','日本語','ja-JP'], ['ko','한국어','ko-KR'], ['vi','Tiếng Việt','vi-VN'], ['id','Bahasa Indonesia','id-ID'],
+];
+const SAGDAN_SOLA = ['ar','fa','ur'];
+const TR = {
+  altBaslik:'Ekrana gelen fotoğrafı sözle anlat, yapay zekâ anlattığını resme çevirsin. Resim fotoğrafa ne kadar benzerse o kadar puan alırsın.',
+  dil:'Dil', oyunTuru:'Oyun türü', tek:'Tek kişi', duello:'Düello', takim:'Takım',
+  takimN:'Takım {0}', oyuncuN:'Oyuncu {0}', oyuncu:'Oyuncu', takimAdi:'Takım adı', nOyuncu:'{0}. oyuncu', ad:'Ad',
+  oyuncuCikar:'Oyuncuyu çıkar', oyuncuEkle:'Oyuncu ekle', takimSil:'Takımı sil', takimEkle:'Takım ekle',
+  takimNot:'Her takımda en fazla 5 oyuncu olur. Oyunda sözü alan adını söyler; sonraki sözler onun adına yazılır.',
+  ayarlar:'Ayarlar', turSayisi:'Tur sayısı', nTur:'{0} tur', anlatmaSuresi:'Anlatma süresi', nSaniye:'{0} saniye',
+  baslat:'Oyunu başlat', gizlilik:'Gizlilik politikası',
+  hesap:'Hesap', girisYapildi:'Giriş yapıldı: <b>{0}</b>. Skorların ortak tabloya yazılır.', cikis:'Çıkış yap', hesapSil:'Hesabı sil',
+  hesapDavet:'Skorlarının ortak tabloda görünmesi için giriş yap. Hesapsız da oynayabilirsin.', giris:'Giriş yap', kayit:'Hesap oluştur',
+  silUyari:'<b>{0}</b> hesabı ve bu hesabın ortak tablodaki bütün skorları kalıcı olarak silinir. Bu işlem geri alınamaz. Onaylamak için şifreni yaz.',
+  kullaniciAdi:'Kullanıcı adı', kullaniciAdiNot:'Skor tablosunda görünür. 2 ile 20 karakter.', eposta:'E-posta', sifre:'Şifre', sifreNot:'En az 6 karakter',
+  silOnay:'Hesabımı ve skorlarımı sil', vazgec:'Vazgeç', geriDon:'Geri dön', hesabimVar:'Hesabım var, giriş yap', hesabimYok:'Hesabım yok, oluştur',
+  vAd:'Kullanıcı adı en az 2 karakter olmalı.', vEposta:'Geçerli bir e-posta adresi yaz.', vSifreYaz:'Şifreni yaz.', vSifre:'Şifre en az 6 karakter olmalı.',
+  bekle:'Bekle…', onceGiris:'Önce giriş yap.', baglantiYok:'Bağlantı kurulamadı. İnternetini kontrol et.',
+  hGenel:'İşlem tamamlanamadı. Biraz sonra tekrar dene.', h400:'Girilen bilgi geçersiz. Kontrol edip tekrar dene.',
+  h401:'E-posta ya da şifre hatalı, ya da oturumun süresi doldu.', h409:'Bu e-posta ya da kullanıcı adı zaten kullanılıyor.',
+  h422:'Bu anlatımdan resim üretilemedi. Farklı sözcüklerle yeniden anlat.', h429:'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.',
+  h503:'Resim servisi şu an yoğun. Biraz sonra tekrar dene.',
+  skorTablosu:'Skor tablosu', sira:'Sıra', sure:'Süre', benzerlik:'Benzerlik', sn:'{0} sn', yuzde:'%{0}',
+  skorYok:'Henüz skor yok. İlk oyunu bitirince adın buraya yazılır.', ortakYukleniyor:'Ortak tablo yükleniyor…',
+  ortakYok:'Ortak tabloya ulaşılamadı. Bu cihazdaki skorlar gösteriliyor.', skorYazilamadi:'Skorun ortak tabloya yazılamadı: {0}',
+  fotoYok:'Fotoğraflar yüklenemedi. İnternetini kontrol edip tekrar dene.',
+  turEtiket:'Tur {0} / {1}', siraKimde:'Sıra: {0}',
+  hazirAciklama:'Hazır olunca mikrofon izni istenir, fotoğraf açılır, mikrofon dinlemeye başlar ve {0} saniyelik süre işler.', hazirim:'Hazırım',
+  kalanSure:'Kalan süre', hedef:'Hedef fotoğraf', hedefAlt:'Anlatılacak hedef fotoğraf', anlatim:'Anlatım', anlatimBos:'Konuşmaya başla; söylediklerin burada görünür.',
+  mikAciliyor:'Mikrofon açılıyor…', yazarakEkle:'Yazarak ekle', ekle:'Ekle', srYok:'Bu tarayıcıda ses tanıma yok. Tarifini yazarak ekle.',
+  nasil:'Nasıl anlatılır?', nasil1:'Önce ana nesneyi söyle, sonra rengini, nerede durduğunu ve çevresindekileri anlat. Arka planı, ışığı ve havayı da ekle.',
+  nasil2:'Örnek: <em>“Sarı bir duvara yaslanmış kırmızı bir bisiklet var. Yer gri taş. Sol üstte mavi panjurlu bir pencere görünüyor.”</em>',
+  nasil3:'Fotoğrafta olmayan şeyleri söylemek puanı düşürür.', bitir:'Bitir ve çiz',
+  konusan:'Konuşan:', sozSirasi:'Söz sırası: {0}', uzun:'Tarif yeterince uzun. “Bitir ve çiz” ile resmi üret.',
+  ciziliyor:'Resim çiziliyor', ciziliyorAciklama:'Anlattıkların resme çevriliyor ve fotoğrafla karşılaştırılıyor. Yaklaşık 20 saniye sürer.',
+  uretilemedi:'Resim üretilemedi', anlattiklarinDuruyor:'Anlattıkların duruyor; yeniden deneyebilirsin.', tekrarDene:'Tekrar dene', sifirSay:'Bu turu 0 puan say',
+  gizlendi:'Resim gizlendi.', gonderiliyor:'Gönderiliyor…', bildirimAlindi:'Bildirimin alındı, resim incelenecek. Teşekkürler.',
+  bildirimGitmedi:'Bildirim gönderilemedi.', yenidenGonder:'Yeniden gönder', bildirDugme:'Uygunsuz resmi bildir',
+  siradaki:'Sıradaki: {0}', turOzeti:'Tur özeti', sonuclar:'Sonuçlar', sonrakiTur:'Sonraki tur',
+  cizilen:'Anlatılandan çizilen', cizilenAlt:'Anlatımdan üretilen resim', bosTur:'Bu turda hiçbir şey anlatılmadı.',
+  puanDokumu:'Puan dökümü', olcut:'Ölçüt', puan100:'Puan (100 üzerinden)', konu:'Konu', renkler:'Renkler', yerlesim:'Yerleşim', ayrintilar:'Ayrıntılar',
+  kimNeKatti:'Bu turda kim ne kattı?', cumle:'Cümle', pay:'Pay', katkiPuani:'Katkı puanı',
+  payNot:'Pay: doğru ve işe yarar anlatımın oyuncular arasındaki dağılımı. Katkı puanı: pay ile benzerlik yüzdesinin çarpımı.',
+  anlatilanlar:'Anlatılanlar', berabereTur:'Bu tur berabere', turuKazandi:'Turu {0} kazandı', taraf:'Taraf',
+  esitNot:'Eşit benzerlikte daha kısa sürede bitiren kazanır.',
+  oyunBitti:'Oyun bitti', kazanan:'Kazanan: {0}', berabere:'Berabere', siralama:'Sıralama', sonuc:'Sonuç', kazanilanTur:'Kazanılan tur',
+  ortBenzerlik:'Ortalama benzerlik', cihazNot:'Bu skor yalnızca bu cihaza kaydedildi. Ortak tabloda görünmesi için oyundan önce giriş yap.',
+  oyuncuBasarisi:'{0}: oyuncu başarısı', takimdakiPay:'Takımdaki pay',
+  katkiNot:'Katkı puanı: oyuncunun doğru anlatımıyla takımın benzerlik yüzdelerine kattığı toplam puan.',
+  oyunculariDegistir:'Oyuncuları değiştir', tekrarOyna:'Aynı kadroyla tekrar oyna',
+  mikAcik:'Mikrofon açık, dinliyor', mikKapali:'Mikrofon kapalı',
+  mikIzinYok:'Bu oyun mikrofonla oynanır. Adres çubuğundaki kilit simgesine dokunup mikrofona izin ver, sonra “Hazırım”a yeniden bas.',
+  mikIzinVerilmedi:'Mikrofon izni verilmedi. Tarifini yazarak ekleyebilirsin.', srCalismadi:'Ses tanıma bu cihazda çalışmadı. Tarifini yazarak ekleyebilirsin.',
+};
+let DIL = 'tr', M = TR;
+// c('anahtar', ...değerler): seçili dildeki metin; çevirisi yoksa Türkçesi. Değerler {0}, {1} yerine konur.
+const c = (k, ...a) => (M[k] || TR[k] || k).replace(/\{(\d)\}/g, (_, i) => a[i]);
+const yz = n => c('yuzde', n);
+const dilBilgi = () => DILLER.find(d => d[0]===DIL) || DILLER[0];
+function dilSec(){
+  let k = null; try{ k = localStorage.getItem('tarifet_dil'); }catch(_){}
+  if (!k) k = (navigator.language || 'tr').slice(0,2).toLowerCase();
+  return DILLER.some(d => d[0]===k) ? k : 'en';
+}
+async function dilYukle(kod){
+  let m = TR;
+  if (kod!=='tr'){
+    try{ const r = await fetch(`diller/${kod}.json`); if(!r.ok) throw 0; m = await r.json(); }
+    catch(_){ kod = null; }   // dil dosyası gelmezse eldeki dilde kal, tercihi değiştirme
+  }
+  if (kod){ DIL = kod; M = m; try{ localStorage.setItem('tarifet_dil', kod); }catch(_){} }
+  kod = DIL;
+  const h = document.documentElement; h.lang = kod; h.dir = SAGDAN_SOLA.includes(kod) ? 'rtl' : 'ltr';
+  document.documentElement.style.setProperty('--anlatim-bos', JSON.stringify(c('anlatimBos')));
+}
+const norm = s => String(s).toLocaleLowerCase(DIL)
+  .replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/â/g,'a')
+  .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const isaretli = d => `<span>${(Math.round(d*10)/10).toLocaleString(DIL)}</span>`;
 
 /* ---------- Durum ---------- */
 let K = {mod:'tek', tur:'3', sure:'60', taraflar:[{ad:'',uyeler:['']}]};
@@ -137,6 +221,7 @@ let S = null;   // oyun: ayarlar + taraflar + toplamlar
 let G = null;   // o anki sıra: söylenenler, konuşan, kalan süre
 let FOTO = null, sonraki = null, sayac = null;
 const taraf = () => S.taraflar[S.sira];
+const modAdi = () => ({tek:c('tek'), duello:c('duello'), takim:c('takim')});
 
 /* ---------- Sunucu, hesap ve ortak skor tablosu ---------- */
 // apiUrl boşsa oyunun açıldığı adresteki sunucu kullanılır (Cloud Run).
@@ -148,26 +233,28 @@ try{ oturum = JSON.parse(localStorage.getItem('tarifet_oturum')); }catch(_){}
 function oturumYaz(o){ oturum = o; try{ o ? localStorage.setItem('tarifet_oturum', JSON.stringify(o)) : localStorage.removeItem('tarifet_oturum'); }catch(_){} }
 const oturumKur = j => oturumYaz({token:j.token, id:j.kullanici.id, ad:j.kullanici.kullanici_adi, yonetici:!!j.kullanici.yonetici});
 async function api(yol, o={}){
-  if (o.oturumlu && !oturum) throw new Error('Önce giriş yap.');
+  if (o.oturumlu && !oturum) throw new Error(c('onceGiris'));
   let r;
   try{
     r = await fetch(AYAR.apiUrl+'/api'+yol, {method:o.method||'GET', body:o.body?JSON.stringify(o.body):undefined,
       headers:{'Content-Type':'application/json', ...(o.oturumlu?{Authorization:'Bearer '+oturum.token}:{})}});
-  }catch(_){ throw new Error('Bağlantı kurulamadı. İnternetini kontrol et.'); }
+  }catch(_){ throw new Error(c('baglantiYok')); }
   const t = await r.text(); let j = null; try{ j = t ? JSON.parse(t) : null; }catch(_){}
   if (!r.ok){
     if (r.status===401 && o.oturumlu && !o.oturumKalsin) oturumYaz(null);
-    throw new Error((j && j.hata) || 'İşlem tamamlanamadı. Biraz sonra tekrar dene.');
+    // Sunucu hata metinleri Türkçedir; diğer dillerde hata koduna göre çevrilmiş genel bir metin gösterilir.
+    const cevrik = M['h'+r.status] ? c('h'+r.status) : c('hGenel');
+    throw new Error(DIL==='tr' ? ((j && j.hata) || c('hGenel')) : cevrik);
   }
   return j;
 }
 function hesapKarti(){
   if (!bulut()) return '';
-  return `<section class="kart"><h2>Hesap</h2>${oturum
-    ? `<p>Giriş yapıldı: <b>${esc(oturum.ad)}</b>. Skorların ortak tabloya yazılır.</p><div class="alt" style="margin:0"><button data-act="cikis">Çıkış yap</button>${oturum.yonetici?'<button class="ana" data-act="yonetici">Yönetici paneli</button>':''}<button class="ince" data-act="hesapSil">Hesabı sil</button></div>`
-    : `<p>Skorlarının ortak tabloda görünmesi için giriş yap. Hesapsız da oynayabilirsin.</p><div class="secenek" style="margin:0"><button data-act="giris">Giriş yap</button><button data-act="kayit">Hesap oluştur</button></div>`}</section>`;
+  return `<section class="kart"><h2>${c('hesap')}</h2>${oturum
+    ? `<p>${c('girisYapildi', esc(oturum.ad))}</p><div class="alt" style="margin:0"><button data-act="cikis">${c('cikis')}</button>${oturum.yonetici?'<button class="ana" data-act="yonetici">Yönetici paneli</button>':''}<button class="ince" data-act="hesapSil">${c('hesapSil')}</button></div>`
+    : `<p>${c('hesapDavet')}</p><div class="secenek" style="margin:0"><button data-act="giris">${c('giris')}</button><button data-act="kayit">${c('kayit')}</button></div>`}</section>`;
 }
-/* ---------- Yönetici paneli ---------- */
+/* ---------- Yönetici paneli (yalnızca Türkçe) ---------- */
 const tarihYaz = t => t ? new Date(t).toLocaleString('tr-TR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '–';
 async function yoneticiEkrani(){
   app.innerHTML = `<header class="ust"><h1>Yönetici paneli</h1></header>
@@ -200,17 +287,17 @@ async function yoneticiEkrani(){
 }
 function hesapEkrani(tip){
   const kayit = tip==='kayit', sil = tip==='sil';
-  const baslik = kayit ? 'Hesap oluştur' : sil ? 'Hesabı sil' : 'Giriş yap';
+  const baslik = kayit ? c('kayit') : sil ? c('hesapSil') : c('giris');
   app.innerHTML = `<header class="ust"><h1>${baslik}</h1></header>
   <section class="kart"><form id="hesap" class="dikey" data-tip="${tip}" novalidate>
-    ${sil?`<p><b>${esc(oturum.ad)}</b> hesabı ve bu hesabın ortak tablodaki bütün skorları kalıcı olarak silinir. Bu işlem geri alınamaz. Onaylamak için şifreni yaz.</p>`:''}
-    ${kayit?`<label>Kullanıcı adı<input name="ad" maxlength="20" autocomplete="nickname"><span class="kucuk">Skor tablosunda görünür. 2 ile 20 karakter.</span></label>`:''}
-    ${sil?'':`<label>E-posta<input name="eposta" type="email" autocomplete="email" inputmode="email"></label>`}
-    <label>Şifre<input name="sifre" type="password" autocomplete="${kayit?'new-password':'current-password'}">${kayit?'<span class="kucuk">En az 6 karakter</span>':''}</label>
+    ${sil?`<p>${c('silUyari', esc(oturum.ad))}</p>`:''}
+    ${kayit?`<label>${c('kullaniciAdi')}<input name="ad" maxlength="20" autocomplete="nickname"><span class="kucuk">${c('kullaniciAdiNot')}</span></label>`:''}
+    ${sil?'':`<label>${c('eposta')}<input name="eposta" type="email" autocomplete="email" inputmode="email" dir="ltr"></label>`}
+    <label>${c('sifre')}<input name="sifre" type="password" autocomplete="${kayit?'new-password':'current-password'}" dir="ltr">${kayit?`<span class="kucuk">${c('sifreNot')}</span>`:''}</label>
     <p class="hata" id="hata" role="alert"></p>
-    <button class="ana genis" id="hesapDugme">${sil?'Hesabımı ve skorlarımı sil':baslik}</button>
+    <button class="ana genis" id="hesapDugme">${sil?c('silOnay'):baslik}</button>
   </form>
-  <div class="alt"><button data-act="yeni">${sil?'Vazgeç':'Geri dön'}</button>${sil?'':`<button class="ince" data-act="${kayit?'giris':'kayit'}">${kayit?'Hesabım var, giriş yap':'Hesabım yok, oluştur'}</button>`}</div></section>`;
+  <div class="alt"><button data-act="yeni">${sil?c('vazgec'):c('geriDon')}</button>${sil?'':`<button class="ince" data-act="${kayit?'giris':'kayit'}">${kayit?c('hesabimVar'):c('hesabimYok')}</button>`}</div></section>`;
   app.querySelector('input').focus();
 }
 let hesapMesgul = false;
@@ -218,10 +305,10 @@ async function hesapGonder(f){
   if (hesapMesgul) return;
   const tip = f.dataset.tip, hata = $('#hata'), d = $('#hesapDugme'), al = n => f.elements[n] ? f.elements[n].value : '';
   const ad = al('ad').trim(), eposta = al('eposta').trim(), sifre = al('sifre');
-  if (tip==='kayit' && ad.length<2){ hata.textContent = 'Kullanıcı adı en az 2 karakter olmalı.'; return; }
-  if (tip!=='sil' && !/^\S+@\S+\.\S+$/.test(eposta)){ hata.textContent = 'Geçerli bir e-posta adresi yaz.'; return; }
-  if (tip==='sil' ? !sifre : sifre.length<6){ hata.textContent = tip==='sil' ? 'Şifreni yaz.' : 'Şifre en az 6 karakter olmalı.'; return; }
-  hata.textContent = ''; hesapMesgul = true; const yazi = d.textContent; d.textContent = 'Bekle…';
+  if (tip==='kayit' && ad.length<2){ hata.textContent = c('vAd'); return; }
+  if (tip!=='sil' && !/^\S+@\S+\.\S+$/.test(eposta)){ hata.textContent = c('vEposta'); return; }
+  if (tip==='sil' ? !sifre : sifre.length<6){ hata.textContent = tip==='sil' ? c('vSifreYaz') : c('vSifre'); return; }
+  hata.textContent = ''; hesapMesgul = true; const yazi = d.textContent; d.textContent = c('bekle');
   try{
     if (tip==='sil'){ await api('/auth/hesap', {method:'DELETE', oturumlu:true, oturumKalsin:true, body:{sifre}}); oturumYaz(null); }
     else if (tip==='kayit') oturumKur(await api('/auth/kayit', {method:'POST', body:{kullanici_adi:ad, eposta, sifre}}));
@@ -244,19 +331,19 @@ async function skorKaydet(){
   }
 }
 function skorHtml(l, not){
-  const MOD = {tek:'Tek kişi',duello:'Düello',takim:'Takım'};
-  return (l.length ? `<table><tr><th>Sıra</th><th>Ad</th><th class="s">Süre</th><th class="s">Benzerlik</th></tr>
-    ${l.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.ad)}<span class="kucuk">${[x.kullanici_adi&&x.kullanici_adi!==x.ad?esc(x.kullanici_adi):'', MOD[x.mod]||''].filter(Boolean).join(' · ')}</span></td><td class="s">${x.sure!=null?x.sure+' sn':''}</td><td class="s">%${x.puan}</td></tr>`).join('')}</table>`
-    : '<p style="margin:0">Henüz skor yok. İlk oyunu bitirince adın buraya yazılır.</p>') + (not?`<p class="not">${esc(not)}</p>`:'');
+  const MOD = modAdi();
+  return (l.length ? `<table><tr><th>${c('sira')}</th><th>${c('ad')}</th><th class="s">${c('sure')}</th><th class="s">${c('benzerlik')}</th></tr>
+    ${l.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.ad)}<span class="kucuk">${[x.kullanici_adi&&x.kullanici_adi!==x.ad?esc(x.kullanici_adi):'', MOD[x.mod]||''].filter(Boolean).join(' · ')}</span></td><td class="s">${x.sure!=null?c('sn',x.sure):''}</td><td class="s">${yz(x.puan)}</td></tr>`).join('')}</table>`
+    : `<p style="margin:0">${c('skorYok')}</p>`) + (not?`<p class="not">${esc(not)}</p>`:'');
 }
 function skorTablosu(){
-  return `<section class="kart"><h2>Skor tablosu</h2><div id="skor">${skorHtml(skorOku().slice(0,10), bulut()?'Ortak tablo yükleniyor…':'')}</div></section>`;
+  return `<section class="kart"><h2>${c('skorTablosu')}</h2><div id="skor">${skorHtml(skorOku().slice(0,10), bulut()?c('ortakYukleniyor'):'')}</div></section>`;
 }
 async function skorYukle(not){
   if (!bulut()) return;
   let l, n = not || '';
   try{ l = await api('/skorlar'); }
-  catch(e){ l = skorOku().slice(0,10); n = 'Ortak tabloya ulaşılamadı. Bu cihazdaki skorlar gösteriliyor.'; }
+  catch(e){ l = skorOku().slice(0,10); n = c('ortakYok'); }
   const el = $('#skor'); if (el) el.innerHTML = skorHtml(l, n);
 }
 
@@ -265,58 +352,66 @@ function kurulumEkrani(mesaj){
   const takim = K.mod==='takim';
   const sel = (b,et,ops) => `<label>${et}<select data-bind="${b}">${ops.map(([v,a])=>`<option value="${v}"${String(K[b])===String(v)?' selected':''}>${a}</option>`).join('')}</select></label>`;
   app.innerHTML = `
-  <header class="ust"><h1>Tarif Et</h1><p>Ekrana gelen fotoğrafı sözle anlat, yapay zekâ anlattığını resme çevirsin. Resim fotoğrafa ne kadar benzerse o kadar puan alırsın.</p></header>
+  <header class="ust"><h1>Tarif Et</h1><p>${c('altBaslik')}</p>
+    <label class="dilsec">${c('dil')}${DIL==='en'?'':' / Language'}<select id="dil">${DILLER.map(([k,a])=>`<option value="${k}"${k===DIL?' selected':''}>${a}</option>`).join('')}</select></label></header>
   <section class="kart">
-    <h2>Oyun türü</h2>
-    <div class="secenek" role="group" aria-label="Oyun türü">${[['tek','Tek kişi'],['duello','Düello'],['takim','Takım']].map(([m,a])=>`<button data-act="mod" data-v="${m}" aria-pressed="${K.mod===m}">${a}</button>`).join('')}</div>
+    <h2>${c('oyunTuru')}</h2>
+    <div class="secenek" role="group" aria-label="${c('oyunTuru')}">${['tek','duello','takim'].map(m=>`<button data-act="mod" data-v="${m}" aria-pressed="${K.mod===m}">${c(m)}</button>`).join('')}</div>
     <div class="taraflar">${K.taraflar.map((t,i)=>`
       <fieldset>
-        <legend>${takim?`Takım ${i+1}`:K.mod==='duello'?`Oyuncu ${i+1}`:'Oyuncu'}</legend>
-        ${takim?`<label>Takım adı<input data-bind="t${i}" value="${esc(t.ad)}" maxlength="20"></label>`:''}
-        ${t.uyeler.map((u,j)=>`<div class="uye"><label>${takim?`${j+1}. oyuncu`:'Ad'}<input data-bind="u${i}_${j}" value="${esc(u)}" maxlength="20" autocomplete="off"></label>${takim&&t.uyeler.length>1?`<button class="ikon" data-act="uyeSil" data-i="${i}" data-j="${j}" aria-label="${j+1}. oyuncuyu çıkar" title="Oyuncuyu çıkar">×</button>`:''}</div>`).join('')}
-        ${takim&&t.uyeler.length<5?`<button class="ince" data-act="uyeEkle" data-i="${i}">Oyuncu ekle</button>`:''}
-        ${takim&&K.taraflar.length>2?`<button class="ince" data-act="takimSil" data-i="${i}">Takımı sil</button>`:''}
+        <legend>${takim?c('takimN',i+1):K.mod==='duello'?c('oyuncuN',i+1):c('oyuncu')}</legend>
+        ${takim?`<label>${c('takimAdi')}<input data-bind="t${i}" value="${esc(t.ad)}" maxlength="20"></label>`:''}
+        ${t.uyeler.map((u,j)=>`<div class="uye"><label>${takim?c('nOyuncu',j+1):c('ad')}<input data-bind="u${i}_${j}" value="${esc(u)}" maxlength="20" autocomplete="off"></label>${takim&&t.uyeler.length>1?`<button class="ikon" data-act="uyeSil" data-i="${i}" data-j="${j}" aria-label="${c('oyuncuCikar')}: ${j+1}" title="${c('oyuncuCikar')}">×</button>`:''}</div>`).join('')}
+        ${takim&&t.uyeler.length<5?`<button class="ince" data-act="uyeEkle" data-i="${i}">${c('oyuncuEkle')}</button>`:''}
+        ${takim&&K.taraflar.length>2?`<button class="ince" data-act="takimSil" data-i="${i}">${c('takimSil')}</button>`:''}
       </fieldset>`).join('')}</div>
-    ${takim&&K.taraflar.length<4?`<button class="ince" data-act="takimEkle">Takım ekle</button>`:''}
-    ${takim?`<p class="not">Her takımda en fazla 5 oyuncu olur. Oyunda sözü alan adını söyler; sonraki sözler onun adına yazılır.</p>`:''}
+    ${takim&&K.taraflar.length<4?`<button class="ince" data-act="takimEkle">${c('takimEkle')}</button>`:''}
+    ${takim?`<p class="not">${c('takimNot')}</p>`:''}
   </section>
   <section class="kart">
-    <h2>Ayarlar</h2>
+    <h2>${c('ayarlar')}</h2>
     <div class="ayarlar">
-      ${sel('tur','Tur sayısı',[[1,'1 tur'],[3,'3 tur'],[5,'5 tur'],[7,'7 tur']])}
-      ${sel('sure','Anlatma süresi',[[30,'30 saniye'],[45,'45 saniye'],[60,'60 saniye'],[90,'90 saniye']])}
+      ${sel('tur',c('turSayisi'),[1,3,5,7].map(n=>[n,n]))}
+      ${sel('sure',c('anlatmaSuresi'),[30,45,60,90].map(n=>[n,c('nSaniye',n)]))}
     </div>
   </section>
   <p class="hata" id="hata" role="alert">${esc(mesaj||'')}</p>
-  <button class="ana genis" data-act="basla">Oyunu başlat</button>
+  <button class="ana genis" data-act="basla">${c('baslat')}</button>
   ${hesapKarti()}
   ${skorTablosu()}
-  <p class="not" style="text-align:center"><a href="gizlilik.html" style="color:inherit;font-weight:700">Gizlilik politikası</a></p>`;
+  <p class="not" style="text-align:center"><a href="gizlilik.html" style="color:inherit;font-weight:700">${c('gizlilik')}</a></p>`;
   skorYukle();
 }
 function modDegis(m){
   K.mod = m;
   K.taraflar = m==='tek' ? [{ad:'',uyeler:['']}]
     : m==='duello' ? [{ad:'',uyeler:['']},{ad:'',uyeler:['']}]
-    : [{ad:'Takım A',uyeler:['','']},{ad:'Takım B',uyeler:['','']}];
+    : [{ad:c('takimN','A'),uyeler:['','']},{ad:c('takimN','B'),uyeler:['','']}];
+  kurulumEkrani();
+}
+async function dilDegis(kod){
+  const eski = ['A','B','C','D'].map(h => c('takimN',h));
+  await dilYukle(kod);
+  // Değiştirilmemiş varsayılan takım adları yeni dile çevrilir.
+  K.taraflar.forEach(t => { const i = eski.indexOf(t.ad); if (i>=0) t.ad = c('takimN','ABCD'[i]); });
   kurulumEkrani();
 }
 async function oyunuKur(){
   if (!FOTO){
     try{ const r = await fetch('fotograflar/liste.json'); if(!r.ok) throw 0; FOTO = await r.json(); }
-    catch(_){ return kurulumEkrani('Fotoğraflar yüklenemedi. İnternetini kontrol edip tekrar dene.'); }
+    catch(_){ return kurulumEkrani(c('fotoYok')); }
   }
   let no = 0;
   S = {tur:+K.tur, sure:+K.sure, mod:K.mod, turNo:0, kullanilan:[],
     taraflar: K.taraflar.map((t,i) => {
       const adlar = [];
       const uyeler = t.uyeler.map(u => {
-        let ad = u.trim() || (++no===1 && bulut() && oturum ? oturum.ad : `Oyuncu ${no}`);
-        while (adlar.includes(norm(ad))) ad = (ad+' 2').slice(0,20);   // takımda aynı ad iki kez olmasın
+        let ad = u.trim() || (++no===1 && bulut() && oturum ? oturum.ad : c('oyuncuN',no));
+        for (let n=2; adlar.includes(norm(ad)) && n<9; n++) ad = (u.trim()||ad).slice(0,18)+' '+n;   // takımda aynı ad iki kez olmasın
         adlar.push(norm(ad));
         return {ad, katki:0, komut:0};
       });
-      return {ad: K.mod==='takim' ? (t.ad.trim()||`Takım ${i+1}`) : uyeler[0].ad, uyeler, toplam:0, sure:0, galibiyet:0};
+      return {ad: K.mod==='takim' ? (t.ad.trim()||c('takimN',i+1)) : uyeler[0].ad, uyeler, toplam:0, sure:0, galibiyet:0};
     })};
   turBasla();
 }
@@ -332,40 +427,40 @@ function turBasla(){
 function hazirEkrani(){
   const t = taraf();
   app.innerHTML = `<section class="kart merkez">
-    <p class="etiket">Tur ${S.turNo} / ${S.tur}</p><h2>Sıra: ${esc(t.ad)}</h2>
+    <p class="etiket">${c('turEtiket',S.turNo,S.tur)}</p><h2>${c('siraKimde',esc(t.ad))}</h2>
     ${t.uyeler.length>1?`<p>${t.uyeler.map(u=>esc(u.ad)).join(' · ')}</p>`:''}
-    <p>Hazır olunca mikrofon izni istenir, fotoğraf açılır, mikrofon dinlemeye başlar ve ${S.sure} saniyelik süre işler.</p>
+    <p>${c('hazirAciklama',S.sure)}</p>
     <p class="hata" id="hata" role="alert"></p>
-    <button class="ana" data-act="hazir">Hazırım</button></section>`;
+    <button class="ana" data-act="hazir">${c('hazirim')}</button></section>`;
 }
 function oyunEkrani(){
   const t = taraf();
   G = {satirlar:[], konusan:0, kalan:S.sure, uzunluk:0};
   app.innerHTML = `
-  <div class="durum"><strong>Tur ${S.turNo}/${S.tur} · ${esc(t.ad)}</strong><span class="zaman" id="zaman" aria-label="Kalan süre">${S.sure}</span></div>
-  <div class="oynatici" aria-hidden="true"><span class="oynat"></span><div class="ilerleme"><i id="topuz" style="left:0%"></i></div></div>
+  <div class="durum"><strong>${c('turEtiket',S.turNo,S.tur)} · ${esc(t.ad)}</strong><span class="zaman" id="zaman" aria-label="${c('kalanSure')}">${S.sure}</span></div>
+  <div class="oynatici" aria-hidden="true" dir="ltr"><span class="oynat"></span><div class="ilerleme"><i id="topuz" style="left:0%"></i></div></div>
   <div class="sahne oyun">
-    <figure><figcaption>Hedef fotoğraf</figcaption><img class="foto" src="fotograflar/${esc(S.hedef.dosya)}" alt="Anlatılacak hedef fotoğraf"></figure>
-    <section class="anlatim" aria-label="Anlatım">
-      <p class="etiket">Anlatım</p>
+    <figure><figcaption>${c('hedef')}</figcaption><img class="foto" src="fotograflar/${esc(S.hedef.dosya)}" alt="${c('hedefAlt')}"></figure>
+    <section class="anlatim" aria-label="${c('anlatim')}">
+      <p class="etiket">${c('anlatim')}</p>
       <ol class="kayit" id="kayit"></ol>
       <p class="ara" id="ara" aria-live="polite"></p>
     </section>
   </div>
   ${t.uyeler.length>1?`<div class="konusanlar" id="konusanlar"></div>`:''}
-  ${SR?`<p class="mik" id="mik" role="status">Mikrofon açılıyor…</p>`:''}
+  ${SR?`<p class="mik" id="mik" role="status">${c('mikAciliyor')}</p>`:''}
   <form id="f"${SR?' hidden':''}>
-    <label for="metin">Yazarak ekle<input id="metin" autocomplete="off"></label>
-    <button>Ekle</button>
+    <label for="metin">${c('yazarakEkle')}<input id="metin" autocomplete="off"></label>
+    <button>${c('ekle')}</button>
   </form>
-  <p class="geri" id="geri" aria-live="polite">${SR?'':'Bu tarayıcıda ses tanıma yok. Tarifini yazarak ekle.'}</p>
+  <p class="geri" id="geri" aria-live="polite">${SR?'':c('srYok')}</p>
   <div class="alt">
-    <details><summary>Nasıl anlatılır?</summary>
-      <p>Önce ana nesneyi söyle, sonra rengini, nerede durduğunu ve çevresindekileri anlat. Arka planı, ışığı ve havayı da ekle.</p>
-      <p>Örnek: <em>“Sarı bir duvara yaslanmış kırmızı bir bisiklet var. Yer gri taş. Sol üstte mavi panjurlu bir pencere görünüyor.”</em></p>
-      <p>Fotoğrafta olmayan şeyleri söylemek puanı düşürür.</p>
+    <details><summary>${c('nasil')}</summary>
+      <p>${c('nasil1')}</p>
+      <p>${c('nasil2')}</p>
+      <p>${c('nasil3')}</p>
     </details>
-    <button class="ana" data-act="bitir">Bitir ve çiz</button>
+    <button class="ana" data-act="bitir">${c('bitir')}</button>
   </div>`;
   konusanCiz();
   // Mikrofon her turda kendiliğinden açılır; ses tanıma yoksa yazı kutusu kullanılır.
@@ -379,7 +474,7 @@ function oyunEkrani(){
 }
 function konusanCiz(){
   const el = $('#konusanlar'); if(!el) return;
-  el.innerHTML = `<span>Konuşan:</span>` + taraf().uyeler.map((u,i)=>`<button class="ince" data-act="konusan" data-i="${i}" aria-pressed="${G.konusan===i}">${esc(u.ad)}</button>`).join('');
+  el.innerHTML = `<span>${c('konusan')}</span>` + taraf().uyeler.map((u,i)=>`<button class="ince" data-act="konusan" data-i="${i}" aria-pressed="${G.konusan===i}">${esc(u.ad)}</button>`).join('');
 }
 function satirEkle(metin){
   metin = String(metin).trim(); if(!metin || !G) return;
@@ -391,11 +486,11 @@ function satirEkle(metin){
     if (i>=0){
       if (i!==G.konusan){ G.konusan=i; konusanCiz(); }
       // Yalnızca adını söylediyse söz sırası değişir, tarife bir şey eklenmez.
-      const kalan = n.replace(' '+norm(t.uyeler[i].ad)+' ',' ').replace(/\b(ben|benim|adim|ismim)\b/g,'').trim();
-      if (!kalan){ geri.textContent = `Söz sırası: ${t.uyeler[i].ad}`; return; }
+      const kalan = n.replace(' '+norm(t.uyeler[i].ad)+' ',' ').replace(/ (ben|benim|adim|ismim)(?= )/g,'').trim();
+      if (!kalan){ geri.textContent = c('sozSirasi', t.uyeler[i].ad); return; }
     }
   }
-  if (G.uzunluk + metin.length > 2800){ geri.className='geri yok'; geri.textContent = 'Tarif yeterince uzun. “Bitir ve çiz” ile resmi üret.'; return; }
+  if (G.uzunluk + metin.length > 2800){ geri.className='geri yok'; geri.textContent = c('uzun'); return; }
   G.uzunluk += metin.length;
   G.satirlar.push({kim:G.konusan, metin});
   const li = document.createElement('li');
@@ -414,16 +509,16 @@ async function uretimiBaslat(){
   const t = taraf(), {satirlar} = S.bekleyen;
   if (!satirlar.length) return sonucGoster(BOS_SONUC);
   app.innerHTML = `<section class="kart merkez" role="status">
-    <p class="etiket">Tur ${S.turNo} / ${S.tur} · ${esc(t.ad)}</p><h2>Resim çiziliyor</h2>
+    <p class="etiket">${c('turEtiket',S.turNo,S.tur)} · ${esc(t.ad)}</p><h2>${c('ciziliyor')}</h2>
     <div class="bekle" aria-hidden="true"><i></i><i></i><i></i></div>
-    <p>Anlattıkların resme çevriliyor ve fotoğrafla karşılaştırılıyor. Yaklaşık 20 saniye sürer.</p></section>`;
+    <p>${c('ciziliyorAciklama')}</p></section>`;
   try{
-    sonucGoster(await api('/uret', {method:'POST', body:{fotoId:S.hedef.id, satirlar:satirlar.map(s => ({ad:t.uyeler[s.kim].ad, metin:s.metin}))}}));
+    sonucGoster(await api('/uret', {method:'POST', body:{fotoId:S.hedef.id, dil:DIL, satirlar:satirlar.map(s => ({ad:t.uyeler[s.kim].ad, metin:s.metin}))}}));
   }catch(e){
     app.innerHTML = `<section class="kart merkez">
-      <h2>Resim üretilemedi</h2><p class="hata" role="alert">${esc(e.message)}</p>
-      <p>Anlattıkların duruyor; yeniden deneyebilirsin.</p>
-      <div class="secenek" style="justify-content:center;margin:0"><button class="ana" data-act="uretTekrar">Tekrar dene</button><button data-act="uretAtla">Bu turu 0 puan say</button></div></section>`;
+      <h2>${c('uretilemedi')}</h2><p class="hata" role="alert">${esc(e.message)}</p>
+      <p>${c('anlattiklarinDuruyor')}</p>
+      <div class="secenek" style="justify-content:center;margin:0"><button class="ana" data-act="uretTekrar">${c('tekrarDene')}</button><button data-act="uretAtla">${c('sifirSay')}</button></div></section>`;
   }
 }
 let BILDIR = null;
@@ -431,12 +526,12 @@ async function bildir(){
   // Yapay zekânın çizdiği resim uygunsuzsa: hemen gizle, anlatım metniyle birlikte incelemeye gönder.
   const alan = $('#bildirAlan'), b = BILDIR; if(!alan || !b) return;
   BILDIR = null;
-  const img = app.querySelector('img[alt="Anlatımdan üretilen resim"]');
-  if(img) img.outerHTML = '<div class="bosfoto">Resim gizlendi.</div>';
+  const img = $('#cizilen');
+  if(img) img.outerHTML = `<div class="bosfoto">${c('gizlendi')}</div>`;
   alan.setAttribute('role','status');
-  alan.textContent = 'Gönderiliyor…';
-  try{ await api('/bildir', {method:'POST', body:b}); alan.textContent = 'Bildirimin alındı, resim incelenecek. Teşekkürler.'; }
-  catch(_){ BILDIR = b; alan.innerHTML = 'Bildirim gönderilemedi. <button class="ince" data-act="bildir">Yeniden gönder</button>'; }
+  alan.textContent = c('gonderiliyor');
+  try{ await api('/bildir', {method:'POST', body:b}); alan.textContent = c('bildirimAlindi'); }
+  catch(_){ BILDIR = b; alan.innerHTML = `${c('bildirimGitmedi')} <button class="ince" data-act="bildir">${c('yenidenGonder')}</button>`; }
 }
 function sonucGoster(j){
   const t = taraf(), {satirlar, sure} = S.bekleyen;
@@ -450,24 +545,24 @@ function sonucGoster(j){
   });
   S.turSonuc.push({taraf:S.sira, yuzde:j.yuzde, sure});
   const sonTaraf = S.sira===S.taraflar.length-1, cok = S.taraflar.length>1, sonTur = S.turNo===S.tur;
-  const dugme = !sonTaraf ? `Sıradaki: ${S.taraflar[S.sira+1].ad}` : cok ? 'Tur özeti' : sonTur ? 'Sonuçlar' : 'Sonraki tur';
+  const dugme = !sonTaraf ? c('siradaki', S.taraflar[S.sira+1].ad) : cok ? c('turOzeti') : sonTur ? c('sonuclar') : c('sonrakiTur');
   sonraki = !sonTaraf ? () => { S.sira++; hazirEkrani(); } : cok ? turOzeti : sonTur ? finalEkrani : turBasla;
   const P = j.puanlar;
   app.innerHTML = `
-  <div class="durum"><strong>Tur ${S.turNo}/${S.tur} · ${esc(t.ad)}</strong><span class="zaman">${sure} sn</span></div>
-  <section class="kart"><p class="etiket">Benzerlik</p><p class="yuzde">%${j.yuzde}</p>
+  <div class="durum"><strong>${c('turEtiket',S.turNo,S.tur)} · ${esc(t.ad)}</strong><span class="zaman">${c('sn',sure)}</span></div>
+  <section class="kart"><p class="etiket">${c('benzerlik')}</p><p class="yuzde">${yz(j.yuzde)}</p>
     <div class="sahne sonuc">
-      <figure><figcaption>Hedef fotoğraf</figcaption><img class="foto" src="fotograflar/${esc(S.hedef.dosya)}" alt="Hedef fotoğraf"></figure>
-      <figure><figcaption>Anlatılandan çizilen</figcaption>${j.resim?`<img class="foto" src="${j.resim}" alt="Anlatımdan üretilen resim">`:`<div class="bosfoto">Bu turda hiçbir şey anlatılmadı.</div>`}</figure>
+      <figure><figcaption>${c('hedef')}</figcaption><img class="foto" src="fotograflar/${esc(S.hedef.dosya)}" alt="${c('hedef')}"></figure>
+      <figure><figcaption>${c('cizilen')}</figcaption>${j.resim?`<img class="foto" id="cizilen" src="${j.resim}" alt="${c('cizilenAlt')}">`:`<div class="bosfoto">${c('bosTur')}</div>`}</figure>
     </div>
     ${j.yorum?`<p style="margin:16px 0 0;font-weight:600">${esc(j.yorum)}</p>`:''}
-    ${j.resim?`<p id="bildirAlan" style="margin:16px 0 0"><button class="ince" data-act="bildir">Uygunsuz resmi bildir</button></p>`:''}</section>
-  ${P?`<section class="kart"><h2>Puan dökümü</h2><table><tr><th>Ölçüt</th><th class="s">Puan (100 üzerinden)</th></tr>
-    ${[['Konu','konu'],['Renkler','renkler'],['Yerleşim','kompozisyon'],['Ayrıntılar','ayrintilar']].map(([a,k])=>`<tr><td>${a}</td><td class="s">${P[k]}</td></tr>`).join('')}</table></section>`:''}
-  ${t.uyeler.length>1&&j.resim?`<section class="kart"><h2>Bu turda kim ne kattı?</h2><table><tr><th>Oyuncu</th><th class="s">Cümle</th><th class="s">Pay</th><th class="s">Katkı puanı</th></tr>
-    ${katki.map(([ad,n,pay,k])=>`<tr><td>${esc(ad)}</td><td class="s">${n}</td><td class="s">%${pay}</td><td class="s">${isaretli(k)}</td></tr>`).join('')}</table>
-    <p class="not">Pay: doğru ve işe yarar anlatımın oyuncular arasındaki dağılımı. Katkı puanı: pay ile benzerlik yüzdesinin çarpımı.</p></section>`:''}
-  ${satirlar.length?`<section class="kart"><h2>Anlatılanlar</h2><ol class="kayit tam">${satirlar.map(s=>`<li>${t.uyeler.length>1?`<b>${esc(t.uyeler[s.kim].ad)}:</b>`:''}${esc(s.metin)}</li>`).join('')}</ol></section>`:''}
+    ${j.resim?`<p id="bildirAlan" style="margin:16px 0 0"><button class="ince" data-act="bildir">${c('bildirDugme')}</button></p>`:''}</section>
+  ${P?`<section class="kart"><h2>${c('puanDokumu')}</h2><table><tr><th>${c('olcut')}</th><th class="s">${c('puan100')}</th></tr>
+    ${[['konu','konu'],['renkler','renkler'],['yerlesim','kompozisyon'],['ayrintilar','ayrintilar']].map(([a,k])=>`<tr><td>${c(a)}</td><td class="s">${P[k]}</td></tr>`).join('')}</table></section>`:''}
+  ${t.uyeler.length>1&&j.resim?`<section class="kart"><h2>${c('kimNeKatti')}</h2><table><tr><th>${c('oyuncu')}</th><th class="s">${c('cumle')}</th><th class="s">${c('pay')}</th><th class="s">${c('katkiPuani')}</th></tr>
+    ${katki.map(([ad,n,pay,k])=>`<tr><td>${esc(ad)}</td><td class="s">${n}</td><td class="s">${yz(pay)}</td><td class="s">${isaretli(k)}</td></tr>`).join('')}</table>
+    <p class="not">${c('payNot')}</p></section>`:''}
+  ${satirlar.length?`<section class="kart"><h2>${c('anlatilanlar')}</h2><ol class="kayit tam">${satirlar.map(s=>`<li>${t.uyeler.length>1?`<b>${esc(t.uyeler[s.kim].ad)}:</b>`:''}${esc(s.metin)}</li>`).join('')}</ol></section>`:''}
   <button class="ana genis" data-act="devam">${esc(dugme)}</button>`;
   window.scrollTo(0,0);
 }
@@ -476,38 +571,38 @@ function turOzeti(){
   const berabere = sira.length>1 && sira[0].yuzde===sira[1].yuzde && sira[0].sure===sira[1].sure;
   if (!berabere) S.taraflar[sira[0].taraf].galibiyet++;
   const sonTur = S.turNo===S.tur; sonraki = sonTur ? finalEkrani : turBasla;
-  app.innerHTML = `<section class="kart"><p class="etiket">Tur ${S.turNo} / ${S.tur}</p>
-    <h2 style="font-size:32px">${berabere?'Bu tur berabere':`Turu ${esc(S.taraflar[sira[0].taraf].ad)} kazandı`}</h2>
-    <table><tr><th>Taraf</th><th class="s">Benzerlik</th><th class="s">Süre</th></tr>
-    ${sira.map(s=>`<tr><td>${esc(S.taraflar[s.taraf].ad)}</td><td class="s">%${s.yuzde}</td><td class="s">${s.sure} sn</td></tr>`).join('')}</table>
-    <p class="not">Eşit benzerlikte daha kısa sürede bitiren kazanır.</p></section>
-    <button class="ana genis" data-act="devam">${sonTur?'Sonuçlar':'Sonraki tur'}</button>`;
+  app.innerHTML = `<section class="kart"><p class="etiket">${c('turEtiket',S.turNo,S.tur)}</p>
+    <h2 style="font-size:32px">${berabere?c('berabereTur'):c('turuKazandi',esc(S.taraflar[sira[0].taraf].ad))}</h2>
+    <table><tr><th>${c('taraf')}</th><th class="s">${c('benzerlik')}</th><th class="s">${c('sure')}</th></tr>
+    ${sira.map(s=>`<tr><td>${esc(S.taraflar[s.taraf].ad)}</td><td class="s">${yz(s.yuzde)}</td><td class="s">${c('sn',s.sure)}</td></tr>`).join('')}</table>
+    <p class="not">${c('esitNot')}</p></section>
+    <button class="ana genis" data-act="devam">${sonTur?c('sonuclar'):c('sonrakiTur')}</button>`;
 }
 function finalEkrani(){
   const cok = S.taraflar.length>1;
   const sira = [...S.taraflar].sort((a,b) => b.galibiyet-a.galibiyet || b.toplam-a.toplam);
   const lider = cok && (sira[0].galibiyet!==sira[1].galibiyet || sira[0].toplam!==sira[1].toplam);
   app.innerHTML = `
-  <header class="ust"><h1>${!cok?'Oyun bitti':lider?`Kazanan: ${esc(sira[0].ad)}`:'Berabere'}</h1></header>
-  <section class="kart"><h2>${cok?'Sıralama':'Sonuç'}</h2>
-    <table><tr><th>${cok?'Taraf':'Oyuncu'}</th>${cok?'<th class="s">Kazanılan tur</th>':''}<th class="s">Ortalama benzerlik</th></tr>
-    ${sira.map(t=>`<tr><td>${esc(t.ad)}</td>${cok?`<td class="s">${t.galibiyet}</td>`:''}<td class="s">%${Math.round(t.toplam/S.tur)}</td></tr>`).join('')}</table>
-    ${bulut()&&!oturum?'<p class="not">Bu skor yalnızca bu cihaza kaydedildi. Ortak tabloda görünmesi için oyundan önce giriş yap.</p>':''}</section>
+  <header class="ust"><h1>${!cok?c('oyunBitti'):lider?c('kazanan',esc(sira[0].ad)):c('berabere')}</h1></header>
+  <section class="kart"><h2>${cok?c('siralama'):c('sonuc')}</h2>
+    <table><tr><th>${cok?c('taraf'):c('oyuncu')}</th>${cok?`<th class="s">${c('kazanilanTur')}</th>`:''}<th class="s">${c('ortBenzerlik')}</th></tr>
+    ${sira.map(t=>`<tr><td>${esc(t.ad)}</td>${cok?`<td class="s">${t.galibiyet}</td>`:''}<td class="s">${yz(Math.round(t.toplam/S.tur))}</td></tr>`).join('')}</table>
+    ${bulut()&&!oturum?`<p class="not">${c('cihazNot')}</p>`:''}</section>
   ${S.taraflar.filter(t=>t.uyeler.length>1).map(t=>{
     const top = t.uyeler.reduce((a,u)=>a+u.katki,0);
-    return `<section class="kart"><h2>${esc(t.ad)}: oyuncu başarısı</h2>
-    <table><tr><th>Oyuncu</th><th class="s">Cümle</th><th class="s">Katkı puanı</th><th class="s">Takımdaki pay</th></tr>
-    ${[...t.uyeler].sort((a,b)=>b.katki-a.katki).map(u=>`<tr><td>${esc(u.ad)}</td><td class="s">${u.komut}</td><td class="s">${isaretli(u.katki)}</td><td class="s">%${top?Math.round(u.katki/top*100):0}</td></tr>`).join('')}</table>
-    <p class="not">Katkı puanı: oyuncunun doğru anlatımıyla takımın benzerlik yüzdelerine kattığı toplam puan.</p></section>`; }).join('')}
+    return `<section class="kart"><h2>${c('oyuncuBasarisi',esc(t.ad))}</h2>
+    <table><tr><th>${c('oyuncu')}</th><th class="s">${c('cumle')}</th><th class="s">${c('katkiPuani')}</th><th class="s">${c('takimdakiPay')}</th></tr>
+    ${[...t.uyeler].sort((a,b)=>b.katki-a.katki).map(u=>`<tr><td>${esc(u.ad)}</td><td class="s">${u.komut}</td><td class="s">${isaretli(u.katki)}</td><td class="s">${yz(top?Math.round(u.katki/top*100):0)}</td></tr>`).join('')}</table>
+    <p class="not">${c('katkiNot')}</p></section>`; }).join('')}
   ${skorTablosu()}
-  <div class="alt"><button data-act="yeni">Oyuncuları değiştir</button><button class="ana" data-act="tekrar">Aynı kadroyla tekrar oyna</button></div>`;
-  skorKaydet().then(() => skorYukle(S.skorHata ? 'Skorun ortak tabloya yazılamadı: ' + S.skorHata : ''));
+  <div class="alt"><button data-act="yeni">${c('oyunculariDegistir')}</button><button class="ana" data-act="tekrar">${c('tekrarOyna')}</button></div>`;
+  skorKaydet().then(() => skorYukle(S.skorHata ? c('skorYazilamadi', S.skorHata) : ''));
 }
 
 /* ---------- Mikrofon ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, dinliyor = false;
-function mikGuncelle(){ const b=$('#mik'); if(b){ b.textContent = dinliyor?'Mikrofon açık, dinliyor':'Mikrofon kapalı'; b.classList.toggle('acik',dinliyor); } }
+function mikGuncelle(){ const b=$('#mik'); if(b){ b.textContent = dinliyor?c('mikAcik'):c('mikKapali'); b.classList.toggle('acik',dinliyor); } }
 // Oyun başlamadan mikrofon izni istenir; izin verilmezse tur başlamaz.
 async function mikIzinAl(){
   if (!SR || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true;
@@ -517,17 +612,17 @@ async function mikIzinAl(){
 async function hazirBas(){
   const h = $('#hata'); if (h) h.textContent = '';
   if (await mikIzinAl()) return oyunEkrani();
-  if (h) h.textContent = 'Bu oyun mikrofonla oynanır. Adres çubuğundaki kilit simgesine dokunup mikrofona izin ver, sonra “Hazırım”a yeniden bas.';
+  if (h) h.textContent = c('mikIzinYok');
 }
 function mikAc(){
-  rec = new SR(); rec.lang='tr-TR'; rec.continuous=true; rec.interimResults=true;
+  rec = new SR(); rec.lang=dilBilgi()[2]; rec.continuous=true; rec.interimResults=true;   // seçili dilde dinler
   rec.onresult = e => { let ara='';
     for (let i=e.resultIndex;i<e.results.length;i++){ const r=e.results[i]; if(r.isFinal) satirEkle(r[0].transcript); else ara+=r[0].transcript; }
     const a=$('#ara'); if(a) a.textContent=ara; };
   rec.onend = () => { if(dinliyor) try{ rec.start(); }catch(_){} };
   rec.onerror = e => { if(e.error==='no-speech'||e.error==='aborted') return;
     dinliyor=false; mikGuncelle(); const g=$('#geri'), f=$('#f'); if(f) f.hidden=false;
-    if(g){ g.className='geri yok'; g.textContent = e.error==='not-allowed'||e.error==='service-not-allowed' ? 'Mikrofon izni verilmedi. Tarifini yazarak ekleyebilirsin.' : 'Ses tanıma bu cihazda çalışmadı. Tarifini yazarak ekleyebilirsin.'; } };
+    if(g){ g.className='geri yok'; g.textContent = e.error==='not-allowed'||e.error==='service-not-allowed' ? c('mikIzinVerilmedi') : c('srCalismadi'); } };
   dinliyor=true; try{ rec.start(); }catch(_){ dinliyor=false; } mikGuncelle();
 }
 function mikKapat(){ dinliyor=false; try{ rec&&rec.stop(); }catch(_){} mikGuncelle(); const a=$('#ara'); if(a) a.textContent=''; }
@@ -540,7 +635,7 @@ app.addEventListener('click', e => {
     case 'mod': modDegis(d.v); break;
     case 'uyeEkle': K.taraflar[d.i].uyeler.push(''); kurulumEkrani(); break;
     case 'uyeSil': K.taraflar[d.i].uyeler.splice(d.j,1); kurulumEkrani(); break;
-    case 'takimEkle': K.taraflar.push({ad:`Takım ${'ABCD'[K.taraflar.length]}`,uyeler:['','']}); kurulumEkrani(); break;
+    case 'takimEkle': K.taraflar.push({ad:c('takimN','ABCD'[K.taraflar.length]),uyeler:['','']}); kurulumEkrani(); break;
     case 'takimSil': K.taraflar.splice(d.i,1); kurulumEkrani(); break;
     case 'basla': case 'tekrar': oyunuKur(); break;
     case 'yeni': kurulumEkrani(); break;
@@ -564,13 +659,14 @@ app.addEventListener('input', e => {
   else if (/^u\d+_\d+$/.test(b)){ const [i,j]=b.slice(1).split('_'); K.taraflar[i].uyeler[j]=v; }
   else K[b] = v;
 });
+app.addEventListener('change', e => { if (e.target.id==='dil') dilDegis(e.target.value); });
 app.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id==='hesap') return hesapGonder(e.target);
   const m=$('#metin'); satirEkle(m.value); m.value=''; m.focus();
 });
 
-kurulumEkrani();
+dilYukle(dilSec()).then(() => kurulumEkrani());
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

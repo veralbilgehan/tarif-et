@@ -250,7 +250,8 @@ function uygulamaOlustur(pool, { jwtSecret, corsOrigins = [], uretici = null, gu
 
     let sonuc;
     try {
-      sonuc = await uretici({ hedefYol: path.join(FOTO_KLASOR, foto.dosya), hedefMime: /\.png$/.test(foto.dosya) ? 'image/png' : 'image/jpeg', satirlar });
+      sonuc = await uretici({ hedefYol: path.join(FOTO_KLASOR, foto.dosya), hedefMime: /\.png$/.test(foto.dosya) ? 'image/png' : 'image/jpeg', satirlar,
+        dil: /^[a-z]{2}$/.test(req.body.dil || '') ? req.body.dil : 'tr' });
     } catch (e) {
       console.error('Üretim hatası:', e.message);
       if (e.kod === 'yogun') return res.status(503).json({ hata: 'Resim servisi şu an yoğun. Birkaç saniye sonra tekrar dene.' });
